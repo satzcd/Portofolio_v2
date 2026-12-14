@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidVisitorId(id) {
+      return id is string
+        && id.size() >= 12
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVisitorRating(data, pathVisitorId) {
+      return data.keys().hasAll(['visitorId', 'stars', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visitorId', 'stars', 'note', 'createdAt', 'updatedAt'])
+        && isValidVisitorId(data.visitorId)
+        && data.visitorId == pathVisitorId
+        && data.stars is int
+        && data.stars >= 1
+        && data.stars <= 5
+        && (!('note' in data) || (data.note is string && data.note.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRatingSummary(data) {
+      return data.keys().hasAll([
+          'totalVotes',
+          'totalStars',
+          'star1',
+          'star2',
+          'star3',
+          'star4',
+          'star5',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'totalVotes',
+          'totalStars',
+          'star1',
+          'star2',
+          'star3',
+          'star4',
+          'star5',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && data.totalVotes is int && data.totalVotes >= 0
+        && data.totalStars is int && data.totalStars >= 0
+        && data.star1 is int && data.star1 >= 0
+        && data.star2 is int && data.star2 >= 0
+        && data.star3 is int && data.star3 >= 0
+        && data.star4 is int && data.star4 >= 0
+        && data.star5 is int && data.star5 >= 0
+        && data.totalVotes == (data.star1 + data.star2 + data.star3 + data.star4 + data.star5)
+        && data.totalStars == (data.star1 * 1 + data.star2 * 2 + data.star3 * 3 + data.star4 * 4 + data.star5 * 5)
+        && isValidVisitorId(data.lastVisitorId)
+        && data.updatedAt is timestamp;
+    }
+
+    function starBucketDelta(starValue, newStars, oldStars) {
+      return (newStars == starValue ? 1 : 0) - (oldStars == starValue ? 1 : 0);
+    }
+
+    match /ratings/{visitorId} {
+      // Single-doc get allowed for opaque visitor token so returning visitors see their saved rating; list disabled to prevent scraping
+      allow get: if isValidVisitorId(visitorId);
+      allow list: if false;
+
+      allow create: if isValidVisitorId(visitorId)
+        && isValidVisitorRating(incoming(), visitorId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/ratingSummary/global)
+        && getAfter(/databases/$(database)/documents/ratingSummary/global).data.lastVisitorId == visitorId
+        && getAfter(/databases/$(database)/documents/ratingSummary/global).data.updatedAt == request.time;
+
+      allow update: if isValidVisitorId(visitorId)
+        && isValidVisitorRating(incoming(), visitorId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['stars', 'note', 'updatedAt'])
+        && incoming().visitorId == existing().visitorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/ratingSummary/global)
+        && getAfter(/databases/$(database)/documents/ratingSummary/global).data.lastVisitorId == visitorId
+        && getAfter(/databases/$(database)/documents/ratingSummary/global).data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /ratingSummary/{summaryId} {
+      allow get: if summaryId == 'global';
+      allow list: if false;
+
+      allow create: if summaryId == 'global'
+        && isValidRatingSummary(incoming())
+        && incoming().updatedAt == request.time
+        && !exists(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId))
+        && existsAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId))
+        && getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.updatedAt == request.time
+        && incoming().totalVotes == 1
+        && incoming().totalStars == getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars;
+
+      allow update: if summaryId == 'global'
+        && isValidRatingSummary(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalVotes',
+          'totalStars',
+          'star1',
+          'star2',
+          'star3',
+          'star4',
+          'star5',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId))
+        && getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.updatedAt == request.time
+        && (
+          (
+            !exists(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId))
+            && incoming().totalVotes == existing().totalVotes + 1
+            && incoming().totalStars == existing().totalStars + getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            && incoming().star1 == existing().star1 + (getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars == 1 ? 1 : 0)
+            && incoming().star2 == existing().star2 + (getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars == 2 ? 1 : 0)
+            && incoming().star3 == existing().star3 + (getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars == 3 ? 1 : 0)
+            && incoming().star4 == existing().star4 + (getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars == 4 ? 1 : 0)
+            && incoming().star5 == existing().star5 + (getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars == 5 ? 1 : 0)
+          )
+          || (
+            exists(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId))
+            && incoming().totalVotes == existing().totalVotes
+            && incoming().totalStars == existing().totalStars
+              - get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+              + getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            && incoming().star1 == existing().star1 + starBucketDelta(
+              1,
+              getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars,
+              get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            )
+            && incoming().star2 == existing().star2 + starBucketDelta(
+              2,
+              getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars,
+              get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            )
+            && incoming().star3 == existing().star3 + starBucketDelta(
+              3,
+              getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars,
+              get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            )
+            && incoming().star4 == existing().star4 + starBucketDelta(
+              4,
+              getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars,
+              get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            )
+            && incoming().star5 == existing().star5 + starBucketDelta(
+              5,
+              getAfter(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars,
+              get(/databases/$(database)/documents/ratings/$(incoming().lastVisitorId)).data.stars
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

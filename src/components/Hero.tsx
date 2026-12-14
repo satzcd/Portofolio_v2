@@ -1,187 +1,251 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Download, Pause, Play } from 'lucide-react';
-import { PORTRAIT_IMAGE_URL } from '../data/portfolio';
+import { MouseEvent, MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useMotionValue, useSpring } from 'motion/react';
+import { ArrowRight, Download } from 'lucide-react';
+import { TranslationContent } from '../i18n/translations';
+import { MorphingText } from './MorphingText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroProps {
   onOpenCv: () => void;
+  onScrollTo: (target: string) => void;
+  t: TranslationContent['hero'];
+  introVisible: boolean;
 }
 
-export function Hero({ onOpenCv }: HeroProps) {
-  const [imgError, setImgError] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
+function MagneticHeroWord({ word, canHover }: { word: string; canHover: boolean }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 260, damping: 18, mass: 0.4 });
+  const springY = useSpring(y, { stiffness: 260, damping: 18, mass: 0.4 });
+
+  const handleMouseMove = (event: ReactMouseEvent<HTMLSpanElement>) => {
+    if (!canHover || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = Math.max(-18, Math.min(18, (event.clientX - cx) * 0.28));
+    const dy = Math.max(-14, Math.min(14, (event.clientY - cy) * 0.28));
+    x.set(dx);
+    y.set(dy);
+  };
+
+  const handleReset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.span
+      ref={ref}
+      style={canHover ? { x: springX, y: springY } : undefined}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleReset}
+      whileTap={{ scale: 0.96 }}
+      className="inline-block will-change-transform cursor-default heading-gradient transition-all duration-state-change hover:brightness-125 hover:drop-shadow-[0_0_16px_rgba(172,199,255,0.45)]"
+    >
+      {word}
+    </motion.span>
+  );
+}
+
+export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
+  const [canHover, setCanHover] = useState(false);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateHover = () => setCanHover(hoverQuery.matches && !motionQuery.matches);
+    updateHover();
+    hoverQuery.addEventListener('change', updateHover);
+    motionQuery.addEventListener('change', updateHover);
+    return () => {
+      hoverQuery.removeEventListener('change', updateHover);
+      motionQuery.removeEventListener('change', updateHover);
+    };
+  }, []);
+
+  // Video playback & ScrollTrigger parallax for background video banner
+  useEffect(() => {
     const videoEl = videoRef.current;
-    if (!videoEl || typeof window === 'undefined') return;
+    const sectionEl = sectionRef.current;
+    if (!videoEl || !sectionEl || typeof window === 'undefined') return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncPlayback = () => {
       if (motionQuery.matches) {
         videoEl.pause();
-        setIsPlaying(false);
       } else {
-        void videoEl
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(() => {
-            setIsPlaying(false);
-          });
+        void videoEl.play().catch(() => {
+          // Autoplay may be blocked; poster frame remains visible.
+        });
       }
     };
 
     syncPlayback();
     motionQuery.addEventListener('change', syncPlayback);
-    return () => motionQuery.removeEventListener('change', syncPlayback);
+
+    const ctx = gsap.context(() => {
+      if (motionQuery.matches) return;
+      gsap.fromTo(
+        videoEl,
+        { yPercent: 0 },
+        {
+          yPercent: 14,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+    }, sectionRef);
+
+    return () => {
+      motionQuery.removeEventListener('change', syncPlayback);
+      ctx.revert();
+    };
   }, []);
 
-  const toggleVideoPlayback = () => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    if (videoEl.paused) {
-      void videoEl
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    } else {
-      videoEl.pause();
-      setIsPlaying(false);
+  // Text masking animation (clip-path wipe + slide-up) on Hero headline
+  useEffect(() => {
+    const el = headlineRef.current;
+    if (!el || typeof window === 'undefined' || introVisible) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wordEls = el.querySelectorAll<HTMLElement>('[data-hero-mask]');
+    if (motionQuery.matches || wordEls.length === 0) {
+      gsap.set(wordEls, { opacity: 1, yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      return;
     }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordEls,
+        { opacity: 0, yPercent: 105, clipPath: 'inset(0% 0% 100% 0%)' },
+        {
+          opacity: 1,
+          yPercent: 0,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.65,
+          stagger: 0.05,
+          ease: 'power3.out',
+          clearProps: 'transform,clipPath',
+        },
+      );
+    }, headlineRef);
+
+    return () => ctx.revert();
+  }, [t.headline, introVisible]);
+
+  const handleViewProjects = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    onScrollTo('#work');
   };
 
+  const headlineWords = t.headline.split(' ');
+
   return (
-    <section className="relative overflow-hidden border-b border-dark-outline-variant bg-dark-surface-container-lowest">
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        poster="/videos/banner-video-poster.jpg"
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden"
+    >
+      <div
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-80 pointer-events-none"
+        className="absolute inset-0 hero-video-mask pointer-events-none"
       >
-        <source src="/videos/banner-video.mp4" type="video/mp4" />
-      </video>
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster="/videos/banner-video-poster.jpg"
+          className="absolute inset-0 w-full h-[115%] -top-[5%] object-cover opacity-55 pointer-events-none will-change-transform"
+        >
+          <source src="/videos/banner-video.mp4" type="video/mp4" />
+        </video>
+      </div>
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-dark-surface/85 via-dark-surface/55 to-dark-surface/35 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-r from-dark-surface/75 via-dark-surface/45 to-transparent pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface to-transparent pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-dark-surface/15 via-dark-surface/35 via-65% to-transparent pointer-events-none"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-12 pt-12 pb-16 md:pt-20 md:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <div className="lg:col-span-8 flex flex-col gap-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-12 pt-28 pb-16 md:pt-36 md:pb-24">
+        <div className="max-w-4xl flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
             <span
               role="status"
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container"
             >
-              <span className="font-mono text-mono-sm">
-                Backend Developer · Web Developer · API Integration
-              </span>
+              <span className="font-mono text-mono-sm text-mask-sweep">{t.roleBadge}</span>
+            </span>
+            <span className="font-mono text-mono-sm text-dark-primary">
+              <MorphingText phrases={t.morphingRoles} intervalMs={2800} />
             </span>
           </div>
 
-          <h1 className="font-headline text-display-xl-mobile md:text-display-xl text-dark-on-surface text-balance">
-            Building Scalable Applications and Meaningful Digital Experiences.
+          <h1
+            ref={headlineRef}
+            aria-label={t.headline}
+            className="font-headline text-display-xl-mobile md:text-display-xl text-dark-on-surface text-balance"
+          >
+            {headlineWords.map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em]"
+                aria-hidden="true"
+              >
+                <span data-hero-mask className="inline-block will-change-transform">
+                  <MagneticHeroWord word={word} canHover={canHover} />
+                </span>
+              </span>
+            ))}
           </h1>
 
           <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
-            I am Satria Armanda Lubis, a software engineer focused on Laravel backends,
-            contract-driven REST APIs, relational database architecture, and containerized
-            microservices. I design systems that stay predictable under load and clear for the
-            teams who maintain them.
+            {t.bio}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href="#work"
+              data-magnetic
+              data-gravity
+              onClick={handleViewProjects}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
             >
-              <span>View Projects</span>
+              <span>{t.viewProjects}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
 
             <button
               type="button"
+              data-magnetic
+              data-gravity
               onClick={onOpenCv}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-surface-container/80 text-dark-on-surface border border-dark-outline-variant font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
             >
               <Download className="w-4 h-4 text-dark-primary" aria-hidden="true" />
-              <span>Download CV</span>
+              <span>{t.downloadCv}</span>
             </button>
           </div>
         </div>
-
-        {/* Portrait & Identity Frame */}
-        <div className="lg:col-span-4">
-          <div className="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-4 flex flex-col gap-4">
-            <div className="relative overflow-hidden rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant aspect-[3/4]">
-              {!imgError ? (
-                <img
-                  src={PORTRAIT_IMAGE_URL}
-                  alt="Portrait of Satria Armanda Lubis, Backend and Web Developer"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 bg-gradient-to-br from-dark-surface-container via-dark-surface-container-low to-dark-surface-container-lowest text-center">
-                  <span className="inline-flex items-center justify-center w-20 h-20 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant font-headline text-headline-lg text-dark-primary">
-                    SAL
-                  </span>
-                  <span className="font-mono text-mono-sm text-dark-on-surface-variant">
-                    Satria Armanda Lubis
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col gap-1 px-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-body text-title-md text-dark-on-surface">
-                  Satria Armanda Lubis
-                </span>
-                <span
-                  role="status"
-                  aria-label="Open to engineering opportunities"
-                  className="inline-block w-2.5 h-2.5 rounded-full bg-dark-primary"
-                />
-              </div>
-              <span className="font-mono text-mono-sm text-dark-on-surface-variant">
-                D3 Information Systems · Politeknik Negeri Padang
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8 flex justify-end">
-        <button
-          type="button"
-          onClick={toggleVideoPlayback}
-          aria-pressed={!isPlaying}
-          aria-label={isPlaying ? 'Pause background video' : 'Play background video'}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-dark-surface-container/80 backdrop-blur-sm border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:border-dark-primary hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary"
-        >
-          {isPlaying ? (
-            <>
-              <Pause className="w-3.5 h-3.5 text-dark-primary" aria-hidden="true" />
-              <span>Pause Video</span>
-            </>
-          ) : (
-            <>
-              <Play className="w-3.5 h-3.5 text-dark-primary" aria-hidden="true" />
-              <span>Play Video</span>
-            </>
-          )}
-        </button>
-      </div>
       </div>
     </section>
   );

@@ -1,34 +1,51 @@
-export function Footer() {
+import { TranslationContent } from '../i18n/translations';
+import { SocialIcon } from './SocialIcon';
+
+interface FooterProps {
+  t: TranslationContent['footer'];
+}
+
+export function Footer({ t }: FooterProps) {
   return (
-    <footer className="border-t border-dark-outline-variant bg-dark-surface">
-      <div className="max-w-7xl mx-auto px-4 md:px-12 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <footer className="bg-dark-surface">
+      <div className="max-w-7xl mx-auto px-4 md:px-12 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-mono-sm text-dark-on-surface-variant">
-            © 2026 Satria Armanda Lubis
-          </span>
+          <span className="font-mono text-mono-sm text-dark-on-surface-variant">{t.copyright}</span>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-6">
           <a
             href="mailto:satria.armanda@dev.id"
-            className="font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center gap-2 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
           >
-            Email
+            <SocialIcon id="email" className="w-4 h-4" />
+            <span>{t.email}</span>
           </a>
           <a
             href="https://github.com/satriaarmanda"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center gap-2 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
           >
-            GitHub
+            <SocialIcon id="github" className="w-4 h-4" />
+            <span>{t.github}</span>
           </a>
           <a
             href="https://wa.me/6281200000000"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
+            className="inline-flex items-center gap-2 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
           >
-            WhatsApp
+            <SocialIcon id="whatsapp" className="w-4 h-4" />
+            <span>{t.whatsapp}</span>
+          </a>
+          <a
+            href="https://instagram.com/satriaarmanda"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-mono text-mono-sm text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change"
+          >
+            <SocialIcon id="instagram" className="w-4 h-4" />
+            <span>{t.instagram}</span>
           </a>
         </div>
       </div>

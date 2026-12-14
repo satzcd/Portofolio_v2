@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, Bookmark, CheckCircle2, Film, Search } from 'lucide-react';
 import { CINEVAULT_MOVIES, ECOMMERCE_ORDERS, OrderRecord } from '../data/portfolio';
+import { TranslationContent } from '../i18n/translations';
+import { ScrollRevealHeading } from './ScrollRevealHeading';
 
-export function CaseStudies() {
+interface CaseStudiesProps {
+  t: TranslationContent['caseStudies'];
+}
+
+export function CaseStudies({ t }: CaseStudiesProps) {
   const [showEcommerceArch, setShowEcommerceArch] = useState(false);
   const [showMovieArch, setShowMovieArch] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
@@ -41,61 +48,56 @@ export function CaseStudies() {
   return (
     <section
       id="work"
-      className="max-w-7xl mx-auto px-4 md:px-12 py-16 md:py-24 flex flex-col gap-12"
+      className="max-w-7xl mx-auto px-4 md:px-12 py-14 md:py-20 flex flex-col gap-10"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-dark-outline-variant pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-mono-sm text-dark-primary">SELECTED CASE STUDIES</span>
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
-            Production Systems &amp; Applications
-          </h2>
+          <span className="font-mono text-mono-sm text-dark-primary">{t.kicker}</span>
+          <ScrollRevealHeading
+            as="h2"
+            text={t.title}
+            className="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface"
+          />
         </div>
         <p className="font-body text-body-md text-dark-on-surface-variant max-w-md text-pretty">
-          Each project pairs backend service design with a clear operational interface.
+          {t.subtitle}
         </p>
       </div>
 
       {/* Case Study 1: Enterprise E-Commerce Platform */}
-      <article className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:border-dark-primary">
+      <motion.article
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={{ y: -4, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
+        className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 flex flex-col gap-5">
             <header className="flex flex-col gap-2">
-              <span className="font-mono text-mono-sm text-dark-primary">
-                CASE STUDY 01 · FULL-STACK &amp; MICROSERVICES
-              </span>
-              <h3 className="font-headline text-headline-md text-dark-on-surface">
-                Enterprise E-Commerce Platform
-              </h3>
+              <span className="font-mono text-mono-sm text-dark-primary">{t.study1.kicker}</span>
+              <ScrollRevealHeading
+                as="h3"
+                text={t.study1.title}
+                className="font-headline text-headline-md text-dark-on-surface"
+              />
             </header>
 
             <p className="font-body text-body-md text-dark-on-surface-variant text-pretty">
-              A modular commerce backend and operations console engineered for transactional
-              integrity. Separates catalog management, order orchestration, and payment webhook
-              reconciliation into decoupled services backed by PostgreSQL.
+              {t.study1.description}
             </p>
 
             <ul className="flex flex-col gap-2 font-body text-body-md text-dark-on-surface">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Pessimistic inventory locking during concurrent checkout requests</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Idempotent REST API endpoints with role-based admin access</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Multi-container local &amp; staging parity via Docker Compose</span>
-              </li>
+              {t.study1.bullets.map((bullet) => (
+                <li key={bullet} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-4 h-4 text-dark-primary mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{bullet}</span>
+                </li>
+              ))}
             </ul>
 
             <div className="flex flex-wrap gap-2 pt-1">
@@ -117,24 +119,27 @@ export function CaseStudies() {
                 onClick={() => setShowEcommerceArch((prev) => !prev)}
                 className="inline-flex items-center gap-2 font-body text-label-lg text-dark-primary transition-transform duration-state-change ease-state-change hover:translate-x-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary rounded-sm"
               >
-                <span>Inspect Service Topology</span>
+                <span>{showEcommerceArch ? t.study1.hideLabel : t.study1.inspectLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </footer>
 
             {showEcommerceArch && (
-              <div className="p-4 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
-                Gateway (Nginx) -&gt; Auth Service (JWT) -&gt; Order Service (Laravel) -&gt;
-                PostgreSQL Primary + Redis Queue
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+                className="p-4 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant"
+              >
+                {t.study1.topology}
+              </motion.div>
             )}
           </div>
 
           {/* Software Dashboard Mockup: Enterprise E-Commerce Console */}
           <div className="lg:col-span-7">
-            <div className="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
-              {/* Window Chrome */}
-              <div className="px-4 py-3 bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-4">
+            <div className="rounded-md bg-dark-surface-container-lowest/65 border border-dark-outline-variant/30 overflow-hidden">
+              <div className="px-4 py-3 bg-dark-surface-container/50 border-b border-dark-outline-variant/30 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2.5 h-2.5 rounded-full bg-dark-outline-variant shrink-0" />
                   <span className="w-2.5 h-2.5 rounded-full bg-dark-outline-variant shrink-0" />
@@ -148,9 +153,7 @@ export function CaseStudies() {
                 </span>
               </div>
 
-              {/* Dashboard Body */}
               <div className="p-4 md:p-5 flex flex-col gap-4">
-                {/* Service Health Strip */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3 rounded bg-dark-surface-container border border-dark-outline-variant flex items-center justify-between gap-2">
                     <div className="flex flex-col">
@@ -180,35 +183,35 @@ export function CaseStudies() {
                         webhook-worker
                       </span>
                       <span className="font-body text-label-md text-dark-on-surface">
-                        Queue Active
+                        {t.study1.queueActive}
                       </span>
                     </div>
                     <span className="w-2 h-2 rounded-full bg-dark-primary shrink-0" />
                   </div>
                 </div>
 
-                {/* Order Pipeline Table */}
                 <div className="rounded border border-dark-outline-variant bg-dark-surface-container overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-dark-outline-variant bg-dark-surface-container-high">
                         <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
-                          Order ID
+                          {t.study1.tableHeaders.orderId}
                         </th>
                         <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
-                          Channel
+                          {t.study1.tableHeaders.channel}
                         </th>
                         <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
-                          State
+                          {t.study1.tableHeaders.state}
                         </th>
                         <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant text-right">
-                          Total
+                          {t.study1.tableHeaders.total}
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-dark-outline-variant">
                       {ECOMMERCE_ORDERS.map((order) => {
                         const isSelected = selectedOrder?.id === order.id;
+                        const stateLabel = t.study1.states[order.stateKey];
                         return (
                           <tr
                             key={order.id}
@@ -228,19 +231,19 @@ export function CaseStudies() {
                               {order.channel}
                             </td>
                             <td className="py-2.5 px-3">
-                              {order.state === 'Settled' && (
+                              {order.stateKey === 'settled' && (
                                 <span className="inline-flex px-2 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm">
-                                  Settled
+                                  {stateLabel}
                                 </span>
                               )}
-                              {order.state === 'Fulfilled' && (
+                              {order.stateKey === 'fulfilled' && (
                                 <span className="inline-flex px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-mono-sm">
-                                  Fulfilled
+                                  {stateLabel}
                                 </span>
                               )}
-                              {order.state === 'Awaiting Sync' && (
+                              {order.stateKey === 'awaitingSync' && (
                                 <span className="inline-flex px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-tertiary font-mono text-mono-sm">
-                                  Awaiting Sync
+                                  {stateLabel}
                                 </span>
                               )}
                             </td>
@@ -266,16 +269,22 @@ export function CaseStudies() {
             </div>
           </div>
         </div>
-      </article>
+      </motion.article>
 
       {/* Case Study 2: Movie Explorer & Favorites Web App */}
-      <article className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:border-dark-primary">
+      <motion.article
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={{ y: -4, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
+        className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Software Application Mockup: Movie Explorer UI */}
           <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant overflow-hidden">
-              {/* App Top Bar */}
-              <div className="px-4 py-3 bg-dark-surface-container border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-md bg-dark-surface-container-lowest/65 border border-dark-outline-variant/30 overflow-hidden">
+              <div className="px-4 py-3 bg-dark-surface-container/50 border-b border-dark-outline-variant/30 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Film className="w-4 h-4 text-dark-primary shrink-0" aria-hidden="true" />
                   <span className="font-body text-label-lg text-dark-on-surface">
@@ -292,8 +301,8 @@ export function CaseStudies() {
                       type="text"
                       value={movieQuery}
                       onChange={(e) => setMovieQuery(e.target.value)}
-                      placeholder='query: "sci-fi"'
-                      aria-label="Filter CineVault movies"
+                      placeholder={t.study2.searchPlaceholder}
+                      aria-label={t.study2.searchAriaLabel}
                       className="w-28 sm:w-32 bg-transparent border-0 p-0 font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-0"
                     />
                   </label>
@@ -307,14 +316,14 @@ export function CaseStudies() {
                 </div>
               </div>
 
-              {/* App Content Grid */}
               <div className="p-4 md:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {filteredMovies.length > 0 ? (
                   filteredMovies.map((movie) => {
                     const isSaved = Boolean(savedMovieIds[movie.id]);
                     return (
-                      <div
+                      <motion.div
                         key={movie.id}
+                        whileHover={{ y: -3, transition: { duration: 0.16 } }}
                         className="rounded border border-dark-outline-variant bg-dark-surface-container p-3 flex flex-col justify-between gap-3"
                       >
                         <div className="h-24 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant p-2.5 flex flex-col justify-between">
@@ -344,23 +353,23 @@ export function CaseStudies() {
                                 : 'bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface'
                             }`}
                           >
-                            {isSaved ? 'Saved' : 'Save'}
+                            {isSaved ? t.study2.savedLabel : t.study2.saveLabel}
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })
                 ) : (
                   <div className="sm:col-span-3 py-8 text-center flex flex-col items-center gap-2">
                     <span className="font-mono text-mono-sm text-dark-on-surface-variant">
-                      No titles matching &ldquo;{movieQuery}&rdquo;
+                      {t.study2.emptyPrefix} &ldquo;{movieQuery}&rdquo;
                     </span>
                     <button
                       type="button"
                       onClick={() => setMovieQuery('')}
                       className="font-mono text-mono-sm text-dark-primary hover:underline"
                     >
-                      Reset query
+                      {t.study2.resetQuery}
                     </button>
                   </div>
                 )}
@@ -370,42 +379,28 @@ export function CaseStudies() {
 
           <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col gap-5">
             <header className="flex flex-col gap-2">
-              <span className="font-mono text-mono-sm text-dark-primary">
-                CASE STUDY 02 · API INTEGRATION &amp; PERSISTENCE
-              </span>
-              <h3 className="font-headline text-headline-md text-dark-on-surface">
-                Movie Explorer &amp; Favorites Web App
-              </h3>
+              <span className="font-mono text-mono-sm text-dark-primary">{t.study2.kicker}</span>
+              <ScrollRevealHeading
+                as="h3"
+                text={t.study2.title}
+                className="font-headline text-headline-md text-dark-on-surface"
+              />
             </header>
 
             <p className="font-body text-body-md text-dark-on-surface-variant text-pretty">
-              A responsive discovery client backed by a custom Express.js API gateway. Aggregates
-              external cinema metadata, normalizes search responses, and persists user watchlists in
-              MongoDB.
+              {t.study2.description}
             </p>
 
             <ul className="flex flex-col gap-2 font-body text-body-md text-dark-on-surface">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Server-side API proxy protecting upstream keys and normalizing payloads</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Debounced real-time search with genre filtering and state sync</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-4 h-4 text-dark-primary mt-1 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Persistent favorites CRUD endpoints backed by MongoDB</span>
-              </li>
+              {t.study2.bullets.map((bullet) => (
+                <li key={bullet} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-4 h-4 text-dark-primary mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{bullet}</span>
+                </li>
+              ))}
             </ul>
 
             <div className="flex flex-wrap gap-2 pt-1">
@@ -427,20 +422,24 @@ export function CaseStudies() {
                 onClick={() => setShowMovieArch((prev) => !prev)}
                 className="inline-flex items-center gap-2 font-body text-label-lg text-dark-primary transition-transform duration-state-change ease-state-change hover:translate-x-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary rounded-sm"
               >
-                <span>Inspect API Flow</span>
+                <span>{showMovieArch ? t.study2.hideLabel : t.study2.inspectLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </footer>
 
             {showMovieArch && (
-              <div className="p-4 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
-                React Client -&gt; Express.js BFF (/api/movies, /api/favorites) -&gt; External TMDB
-                Feed + MongoDB Atlas
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+                className="p-4 rounded bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant"
+              >
+                {t.study2.apiFlow}
+              </motion.div>
             )}
           </div>
         </div>
-      </article>
+      </motion.article>
     </section>
   );
 }

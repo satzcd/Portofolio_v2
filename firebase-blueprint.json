@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "VisitorRating": {
+      "title": "VisitorRating",
+      "description": "A visitor's 1-to-5 star rating keyed by an opaque browser-local visitor token without requiring login.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "description": "Opaque client-generated visitor identifier.",
+          "minLength": 12,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5.",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short appreciation note from the visitor.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was first submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was last updated."
+        }
+      },
+      "required": ["visitorId", "stars", "createdAt", "updatedAt"]
+    },
+    "RatingSummary": {
+      "title": "RatingSummary",
+      "description": "Atomic aggregate star rating summary displayed publicly on the portfolio.",
+      "type": "object",
+      "properties": {
+        "totalVotes": {
+          "type": "integer",
+          "description": "Total number of submitted ratings."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Sum of all submitted star values."
+        },
+        "star1": {
+          "type": "integer",
+          "description": "Count of 1-star ratings."
+        },
+        "star2": {
+          "type": "integer",
+          "description": "Count of 2-star ratings."
+        },
+        "star3": {
+          "type": "integer",
+          "description": "Count of 3-star ratings."
+        },
+        "star4": {
+          "type": "integer",
+          "description": "Count of 4-star ratings."
+        },
+        "star5": {
+          "type": "integer",
+          "description": "Count of 5-star ratings."
+        },
+        "lastVisitorId": {
+          "type": "string",
+          "description": "Opaque visitor token from the latest atomic transaction.",
+          "minLength": 12,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest aggregate update."
+        }
+      },
+      "required": [
+        "totalVotes",
+        "totalStars",
+        "star1",
+        "star2",
+        "star3",
+        "star4",
+        "star5",
+        "lastVisitorId",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/ratings/{visitorId}": {
+      "schema": { "$ref": "#/entities/VisitorRating" },
+      "description": "Individual visitor star ratings keyed by an opaque browser token so any visitor can rate without logging in."
+    },
+    "/ratingSummary/{summaryId}": {
+      "schema": { "$ref": "#/entities/RatingSummary" },
+      "description": "Publicly readable aggregate star rating counters stored at /ratingSummary/global and updated atomically alongside /ratings/{visitorId}."
+    }
+  }
+}
