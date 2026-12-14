@@ -56,7 +56,7 @@ export function Navbar({ t, lang, languageLabel, onChangeLang, onScrollTo }: Nav
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-mono text-mono-sm text-dark-primary shrink-0">
               SAL
             </span>
-            <span className="font-body text-title-md text-dark-on-surface truncate max-w-[115px] sm:max-w-[180px] lg:max-w-none">
+            <span className="hidden min-[380px]:inline font-body text-title-md text-dark-on-surface truncate max-w-[125px] sm:max-w-[190px] lg:max-w-none">
               Satria Armanda Lubis
             </span>
           </a>
@@ -152,7 +152,7 @@ export function Navbar({ t, lang, languageLabel, onChangeLang, onScrollTo }: Nav
                     key={link.href}
                     href={link.href}
                     onClick={(e) => handleAnchorClick(e, link.href)}
-                    className="px-3 py-2 rounded-xl font-body text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high hover:text-dark-primary transition-colors"
+                    className="px-3.5 min-h-[44px] flex items-center rounded-xl font-body text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high hover:text-dark-primary transition-colors"
                   >
                     {link.label}
                   </a>

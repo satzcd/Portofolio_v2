@@ -90,6 +90,7 @@ export function ParticleUniverse() {
     resize();
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;

@@ -244,7 +244,7 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
               {/* Interactive star row */}
               <div className="flex flex-col gap-2">
                 <div
-                  className="flex flex-wrap items-center gap-2"
+                  className="grid grid-cols-5 sm:inline-flex items-center gap-2"
                   role="radiogroup"
                   aria-label={t.selectPrompt}
                   onMouseLeave={() => setHoveredStars(null)}
@@ -270,14 +270,14 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
                           setSelectedStars(starValue);
                           setFeedback(null);
                         }}
-                        className={`min-h-[48px] min-w-[48px] px-3 rounded-lg border flex items-center justify-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary ${
+                        className={`h-12 w-full sm:w-12 px-2 sm:px-3 rounded-lg border flex items-center justify-center transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary ${
                           isFilled
                             ? 'bg-dark-surface-container/70 border-dark-tertiary/55 text-dark-tertiary'
                             : 'bg-dark-surface-container/35 border-dark-outline-variant/30 text-dark-on-surface-variant hover:border-dark-outline-variant/60'
                         }`}
                       >
                         <Star
-                          className={`w-6 h-6 transition-transform duration-150 ${
+                          className={`w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-150 ${
                             isFilled ? 'fill-dark-tertiary text-dark-tertiary' : ''
                           }`}
                           aria-hidden="true"
@@ -334,7 +334,7 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
                   data-gravity
                   disabled={submitting}
                   onClick={handleSubmitRating}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary"
                 >
                   <Star className="w-4 h-4 fill-current" aria-hidden="true" />
                   <span>

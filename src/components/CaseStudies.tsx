@@ -71,7 +71,7 @@ export function CaseStudies({ t }: CaseStudiesProps) {
         viewport={{ once: true, amount: 0.12 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         whileHover={{ y: -4, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
-        className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
+        className="p-4 sm:p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 flex flex-col gap-5">
@@ -191,19 +191,19 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                 </div>
 
                 <div className="rounded border border-dark-outline-variant bg-dark-surface-container overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                  <table className="w-full min-w-[430px] text-left border-collapse">
                     <thead>
                       <tr className="border-b border-dark-outline-variant bg-dark-surface-container-high">
-                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
+                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap">
                           {t.study1.tableHeaders.orderId}
                         </th>
-                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
+                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap">
                           {t.study1.tableHeaders.channel}
                         </th>
-                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant">
+                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant whitespace-nowrap">
                           {t.study1.tableHeaders.state}
                         </th>
-                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant text-right">
+                        <th className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface-variant text-right whitespace-nowrap">
                           {t.study1.tableHeaders.total}
                         </th>
                       </tr>
@@ -224,13 +224,13 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                                 : 'hover:bg-dark-surface-container-high/50'
                             }`}
                           >
-                            <td className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface">
+                            <td className="py-3 px-3 font-mono text-mono-sm text-dark-on-surface whitespace-nowrap">
                               {order.id}
                             </td>
-                            <td className="py-2.5 px-3 font-body text-body-md text-dark-on-surface-variant">
+                            <td className="py-3 px-3 font-body text-body-md text-dark-on-surface-variant whitespace-nowrap">
                               {order.channel}
                             </td>
-                            <td className="py-2.5 px-3">
+                            <td className="py-3 px-3 whitespace-nowrap">
                               {order.stateKey === 'settled' && (
                                 <span className="inline-flex px-2 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm">
                                   {stateLabel}
@@ -247,7 +247,7 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-mono-sm text-dark-on-surface text-right tabular-nums">
+                            <td className="py-3 px-3 font-mono text-mono-sm text-dark-on-surface text-right tabular-nums whitespace-nowrap">
                               {order.total}
                             </td>
                           </tr>
@@ -278,7 +278,7 @@ export function CaseStudies({ t }: CaseStudiesProps) {
         viewport={{ once: true, amount: 0.12 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         whileHover={{ y: -4, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
-        className="p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
+        className="p-4 sm:p-6 md:p-8 rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low/65 hover:border-dark-primary/40"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Software Application Mockup: Movie Explorer UI */}
@@ -291,8 +291,8 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                     CineVault Explorer
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <label className="px-3 py-1 rounded bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center gap-2 focus-within:border-dark-primary">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <label className="flex-1 sm:flex-initial px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center gap-2 focus-within:border-dark-primary min-w-0">
                     <Search
                       className="w-3.5 h-3.5 text-dark-on-surface-variant shrink-0"
                       aria-hidden="true"
@@ -303,12 +303,12 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                       onChange={(e) => setMovieQuery(e.target.value)}
                       placeholder={t.study2.searchPlaceholder}
                       aria-label={t.study2.searchAriaLabel}
-                      className="w-28 sm:w-32 bg-transparent border-0 p-0 font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-0"
+                      className="w-full sm:w-32 bg-transparent border-0 p-0 font-mono text-mono-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-0 min-w-0"
                     />
                   </label>
                   <span
                     aria-label={`${savedCount} saved movies`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm tabular-nums"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm tabular-nums shrink-0"
                   >
                     <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{savedCount}</span>
@@ -347,7 +347,7 @@ export function CaseStudies({ t }: CaseStudiesProps) {
                           <button
                             type="button"
                             onClick={() => toggleMovieSaved(movie.id)}
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded font-mono text-mono-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary ${
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded font-mono text-mono-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary ${
                               isSaved
                                 ? 'bg-dark-secondary-container text-dark-on-secondary-container'
                                 : 'bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface'

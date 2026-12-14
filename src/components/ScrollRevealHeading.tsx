@@ -27,14 +27,17 @@ export function ScrollRevealHeading({
     if (!el || typeof window === 'undefined') return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wrapperEls = el.querySelectorAll<HTMLElement>('[data-word-mask-wrap]');
     const wordEls = el.querySelectorAll<HTMLElement>('[data-word-mask]');
 
     if (motionQuery.matches || wordEls.length === 0) {
+      gsap.set(wrapperEls, { overflow: 'visible' });
       gsap.set(wordEls, { opacity: 1, yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)' });
       return;
     }
 
     const ctx = gsap.context(() => {
+      gsap.set(wrapperEls, { overflow: 'hidden' });
       gsap.fromTo(
         wordEls,
         {
@@ -50,6 +53,9 @@ export function ScrollRevealHeading({
           stagger: 0.055,
           ease: 'power3.out',
           clearProps: 'transform,clipPath',
+          onComplete: () => {
+            gsap.set(wrapperEls, { overflow: 'visible' });
+          },
           ...(immediate
             ? {}
             : {
@@ -71,7 +77,8 @@ export function ScrollRevealHeading({
       {words.map((word, index) => (
         <span
           key={`${word}-${index}`}
-          className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em]"
+          data-word-mask-wrap
+          className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 py-[0.08em] -my-[0.08em] px-[0.03em] -mx-[0.03em]"
           aria-hidden="true"
         >
           <span data-word-mask className="inline-block will-change-transform heading-gradient">

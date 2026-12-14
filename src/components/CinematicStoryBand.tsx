@@ -51,10 +51,10 @@ export function CinematicStoryBand({ t }: CinematicStoryBandProps) {
   const chapterTitles = t.chapters.map((c) => c.title);
 
   return (
-    <section ref={sectionRef} className="max-w-7xl mx-auto px-4 md:px-12 py-14 md:py-24">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <section ref={sectionRef} className="max-w-7xl mx-auto px-4 md:px-12 py-10 sm:py-14 md:py-24">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Sticky Scroll-Driven Cinematic Stage */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-5">
+        <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-5 min-w-0">
           <div className="flex flex-col gap-2">
             <span className="font-mono text-mono-sm text-dark-primary">{t.kicker}</span>
             <ScrollRevealHeading
@@ -68,8 +68,8 @@ export function CinematicStoryBand({ t }: CinematicStoryBandProps) {
           </div>
 
           {/* Morphing Typography Stage + Scrubbed Progress Bar */}
-          <div className="rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 p-5 sm:p-6 flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
+          <div className="rounded-lg bg-dark-surface-container-low/40 border border-dark-outline-variant/30 p-4 sm:p-6 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-mono-sm text-dark-primary">
                 {currentChapter.label}
               </span>
@@ -109,7 +109,7 @@ export function CinematicStoryBand({ t }: CinematicStoryBandProps) {
         </div>
 
         {/* Sequential Narrative Beats */}
-        <div className="lg:col-span-7 flex flex-col gap-5 lg:gap-8">
+        <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5 lg:gap-8 min-w-0">
           {t.chapters.map((chapter, idx) => {
             const isActive = activeChapter === idx;
             return (
@@ -122,7 +122,7 @@ export function CinematicStoryBand({ t }: CinematicStoryBandProps) {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -3, transition: { duration: 0.16 } }}
-                className={`cursor-pointer rounded-lg p-6 md:p-8 border transition-all duration-300 ${
+                className={`cursor-pointer rounded-lg p-5 sm:p-6 md:p-8 border transition-all duration-300 ${
                   isActive
                     ? 'bg-dark-surface-container-low/70 border-dark-primary/45'
                     : 'bg-dark-surface-container-low/25 border-dark-outline-variant/25 opacity-75 hover:opacity-100 hover:bg-dark-surface-container-low/45 hover:border-dark-outline-variant/50'

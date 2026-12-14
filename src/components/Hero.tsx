@@ -122,13 +122,16 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
     if (!el || typeof window === 'undefined' || introVisible) return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wrapperEls = el.querySelectorAll<HTMLElement>('[data-hero-mask-wrap]');
     const wordEls = el.querySelectorAll<HTMLElement>('[data-hero-mask]');
     if (motionQuery.matches || wordEls.length === 0) {
+      gsap.set(wrapperEls, { overflow: 'visible' });
       gsap.set(wordEls, { opacity: 1, yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)' });
       return;
     }
 
     const ctx = gsap.context(() => {
+      gsap.set(wrapperEls, { overflow: 'hidden' });
       gsap.fromTo(
         wordEls,
         { opacity: 0, yPercent: 105, clipPath: 'inset(0% 0% 100% 0%)' },
@@ -140,6 +143,9 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
           stagger: 0.05,
           ease: 'power3.out',
           clearProps: 'transform,clipPath',
+          onComplete: () => {
+            gsap.set(wrapperEls, { overflow: 'visible' });
+          },
         },
       );
     }, headlineRef);
@@ -186,14 +192,16 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
         className="absolute inset-0 bg-gradient-to-b from-dark-surface/15 via-dark-surface/35 via-65% to-transparent pointer-events-none"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-12 pt-28 pb-16 md:pt-36 md:pb-24">
-        <div className="max-w-4xl flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-3">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-12 pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-36 md:pb-24">
+        <div className="max-w-4xl flex flex-col gap-5 sm:gap-6">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span
               role="status"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-2xl sm:rounded-full bg-dark-secondary-container text-dark-on-secondary-container max-w-full"
             >
-              <span className="font-mono text-mono-sm text-mask-sweep">{t.roleBadge}</span>
+              <span className="font-mono text-mono-sm text-mask-sweep text-pretty">
+                {t.roleBadge}
+              </span>
             </span>
             <span className="font-mono text-mono-sm text-dark-primary">
               <MorphingText phrases={t.morphingRoles} intervalMs={2800} />
@@ -208,7 +216,8 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
             {headlineWords.map((word, idx) => (
               <span
                 key={`${word}-${idx}`}
-                className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em]"
+                data-hero-mask-wrap
+                className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 py-[0.08em] -my-[0.08em] px-[0.04em] -mx-[0.04em]"
                 aria-hidden="true"
               >
                 <span data-hero-mask className="inline-block will-change-transform">
@@ -222,13 +231,13 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
             {t.bio}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
             <a
               href="#work"
               data-magnetic
               data-gravity
               onClick={handleViewProjects}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
             >
               <span>{t.viewProjects}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -239,7 +248,7 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
               data-magnetic
               data-gravity
               onClick={onOpenCv}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-dark-surface-container/80 text-dark-on-surface border border-dark-outline-variant font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 rounded bg-dark-surface-container/80 text-dark-on-surface border border-dark-outline-variant font-body text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:scale-95"
             >
               <Download className="w-4 h-4 text-dark-primary" aria-hidden="true" />
               <span>{t.downloadCv}</span>

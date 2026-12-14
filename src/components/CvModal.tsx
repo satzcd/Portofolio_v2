@@ -63,7 +63,7 @@ export function CvModal({ isOpen, onClose, t }: CvModalProps) {
       }}
       className="fixed inset-0 z-50 bg-dark-surface/80 backdrop-blur-md p-4 flex items-center justify-center"
     >
-      <div className="w-full max-w-2xl rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-6 md:p-8 flex flex-col gap-5">
+      <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-5 sm:p-6 md:p-8 flex flex-col gap-5">
         <div className="flex items-start justify-between gap-4 border-b border-dark-outline-variant pb-4">
           <div>
             <span className="font-mono text-mono-sm text-dark-primary">{t.kicker}</span>
@@ -106,11 +106,11 @@ export function CvModal({ isOpen, onClose, t }: CvModalProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-dark-outline-variant">
+        <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-3 pt-2 border-t border-dark-outline-variant">
           <button
             type="button"
             onClick={handleDownloadDossier}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-body text-label-lg hover:border-dark-primary hover:text-dark-primary transition-colors duration-state-change"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-body text-label-lg hover:border-dark-primary hover:text-dark-primary transition-colors duration-state-change"
           >
             <Download className="w-4 h-4 text-dark-primary" aria-hidden="true" />
             <span>{t.saveSummary}</span>
@@ -118,7 +118,7 @@ export function CvModal({ isOpen, onClose, t }: CvModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg hover:bg-dark-primary-container hover:text-dark-on-primary-container transition-colors duration-state-change"
+            className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded bg-dark-primary text-dark-on-primary font-body text-label-lg hover:bg-dark-primary-container hover:text-dark-on-primary-container transition-colors duration-state-change"
           >
             {t.closeDossier}
           </button>
