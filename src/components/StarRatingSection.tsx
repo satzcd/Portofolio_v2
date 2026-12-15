@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, Star } from 'lucide-react';
 import {
-  EMPTY_RATING_SUMMARY,
   RATING_NOTE_MAX_LENGTH,
   RatingSummaryData,
-  fetchRatingSummary,
   fetchVisitorRating,
   getFirebaseUpgradeLink,
   getOrCreateVisitorId,
@@ -16,11 +14,19 @@ import { ScrollRevealHeading } from './ScrollRevealHeading';
 
 interface StarRatingSectionProps {
   t: TranslationContent['rating'];
+  summary: RatingSummaryData;
+  loadingSummary: boolean;
+  quotaExceeded: boolean;
+  onSummaryChange: (nextSummary: RatingSummaryData) => void;
 }
 
-export function StarRatingSection({ t }: StarRatingSectionProps) {
-  const [summary, setSummary] = useState<RatingSummaryData>(EMPTY_RATING_SUMMARY);
-  const [loadingSummary, setLoadingSummary] = useState(true);
+export function StarRatingSection({
+  t,
+  summary,
+  loadingSummary,
+  quotaExceeded,
+  onSummaryChange,
+}: StarRatingSectionProps) {
   const [hasExistingRating, setHasExistingRating] = useState(false);
 
   const [selectedStars, setSelectedStars] = useState<number>(5);
@@ -40,23 +46,30 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
   }
 
   useEffect(() => {
+    if (quotaExceeded) {
+      setFeedback({
+        type: 'error',
+        message: t.quotaErrorPrefix,
+        showUpgradeLink: true,
+      });
+    }
+  }, [quotaExceeded, t.quotaErrorPrefix]);
+
+  useEffect(() => {
     let active = true;
     const visitorId = getOrCreateVisitorId();
 
-    Promise.all([fetchRatingSummary(), fetchVisitorRating(visitorId)])
-      .then(([summaryData, visitorRating]) => {
+    fetchVisitorRating(visitorId)
+      .then((visitorRating) => {
         if (!active) return;
-        setSummary(summaryData);
         if (visitorRating) {
           setHasExistingRating(true);
           setSelectedStars(visitorRating.stars);
           setNote(visitorRating.note);
         }
-        setLoadingSummary(false);
       })
       .catch((error: unknown) => {
         if (!active) return;
-        setLoadingSummary(false);
         const msg = error instanceof Error ? error.message : String(error);
         if (msg.includes('Quota exceeded')) {
           setFeedback({
@@ -93,7 +106,7 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
 
     try {
       const result = await submitVisitorRating(selectedStars, note);
-      setSummary(result.summary);
+      onSummaryChange(result.summary);
       setHasExistingRating(true);
       setNote(result.userRating.note);
       setFeedback({
@@ -120,6 +133,8 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
 
   const voteLabel =
     summary.totalVotes === 1 ? t.totalVotesSingular : t.totalVotesPlural;
+  const starUnitLabel =
+    summary.totalStars === 1 ? t.totalStarsSingular : t.totalStarsPlural;
 
   return (
     <section id="rating" aria-labelledby="rating-heading">
@@ -156,35 +171,63 @@ export function StarRatingSection({ t }: StarRatingSectionProps) {
                   {t.loadingStats}
                 </p>
               ) : (
-                <div className="flex items-end gap-4">
-                  <span className="font-headline text-display-lg text-dark-on-surface tabular-nums leading-none">
-                    {averageScore.toFixed(1)}
-                  </span>
-                  <div className="flex flex-col gap-1 pb-1">
-                    <div
-                      className="flex items-center gap-1"
-                      aria-label={`${averageScore.toFixed(1)} ${t.outOf}`}
-                    >
-                      {[1, 2, 3, 4, 5].map((starValue) => {
-                        const filled = averageScore >= starValue - 0.35;
-                        return (
-                          <Star
-                            key={starValue}
-                            className={`w-4 h-4 ${
-                              filled
-                                ? 'text-dark-tertiary fill-dark-tertiary'
-                                : 'text-dark-outline-variant/60'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        );
-                      })}
-                    </div>
-                    <span className="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
-                      {summary.totalVotes} {voteLabel} · {t.outOf}
+                <>
+                  <div className="flex items-end gap-4">
+                    <span className="font-headline text-display-lg text-dark-on-surface tabular-nums leading-none">
+                      {averageScore.toFixed(1)}
                     </span>
+                    <div className="flex flex-col gap-1 pb-1">
+                      <div
+                        className="flex items-center gap-1"
+                        aria-label={`${averageScore.toFixed(1)} ${t.outOf}`}
+                      >
+                        {[1, 2, 3, 4, 5].map((starValue) => {
+                          const filled = averageScore >= starValue - 0.35;
+                          return (
+                            <Star
+                              key={starValue}
+                              className={`w-4 h-4 ${
+                                filled
+                                  ? 'text-dark-tertiary fill-dark-tertiary'
+                                  : 'text-dark-outline-variant/60'
+                              }`}
+                              aria-hidden="true"
+                            />
+                          );
+                        })}
+                      </div>
+                      <span className="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+                        {summary.totalVotes} {voteLabel} · {t.outOf}
+                      </span>
+                    </div>
                   </div>
-                </div>
+
+                  {/* Total Stars Earned & Voters summary tiles */}
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div className="rounded-md bg-dark-surface-container/55 border border-dark-outline-variant/35 px-3.5 py-2.5 flex flex-col gap-0.5">
+                      <span className="font-mono text-[11px] text-dark-on-surface-variant uppercase tracking-wide">
+                        {t.totalStarsEarnedLabel}
+                      </span>
+                      <span className="font-headline text-title-lg text-dark-tertiary tabular-nums inline-flex items-center gap-1.5">
+                        <Star
+                          className="w-4 h-4 text-dark-tertiary fill-dark-tertiary shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {summary.totalStars} {starUnitLabel}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="rounded-md bg-dark-surface-container/55 border border-dark-outline-variant/35 px-3.5 py-2.5 flex flex-col gap-0.5">
+                      <span className="font-mono text-[11px] text-dark-on-surface-variant uppercase tracking-wide">
+                        {t.totalVotersLabel}
+                      </span>
+                      <span className="font-headline text-title-lg text-dark-primary tabular-nums">
+                        {summary.totalVotes} {voteLabel}
+                      </span>
+                    </div>
+                  </div>
+                </>
               )}
               {!loadingSummary && summary.totalVotes === 0 && (
                 <p className="font-body text-body-md text-dark-on-surface-variant">

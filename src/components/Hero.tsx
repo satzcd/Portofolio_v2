@@ -2,7 +2,8 @@ import { MouseEvent, MouseEvent as ReactMouseEvent, useEffect, useRef, useState 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useMotionValue, useSpring } from 'motion/react';
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, Download, Star } from 'lucide-react';
+import { RatingSummaryData } from '../firebase';
 import { TranslationContent } from '../i18n/translations';
 import { MorphingText } from './MorphingText';
 
@@ -12,6 +13,9 @@ interface HeroProps {
   onOpenCv: () => void;
   onScrollTo: (target: string) => void;
   t: TranslationContent['hero'];
+  ratingStrings: TranslationContent['rating'];
+  ratingSummary: RatingSummaryData;
+  ratingLoading: boolean;
   introVisible: boolean;
 }
 
@@ -52,7 +56,15 @@ function MagneticHeroWord({ word, canHover }: { word: string; canHover: boolean 
   );
 }
 
-export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
+export function Hero({
+  onOpenCv,
+  onScrollTo,
+  t,
+  ratingStrings,
+  ratingSummary,
+  ratingLoading,
+  introVisible,
+}: HeroProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
@@ -158,7 +170,24 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
     onScrollTo('#work');
   };
 
+  const handleViewRating = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    onScrollTo('#rating');
+  };
+
   const headlineWords = t.headline.split(' ');
+  const averageScore =
+    ratingSummary.totalVotes > 0
+      ? ratingSummary.totalStars / ratingSummary.totalVotes
+      : 0;
+  const starUnit =
+    ratingSummary.totalStars === 1
+      ? ratingStrings.totalStarsSingular
+      : ratingStrings.totalStarsPlural;
+  const voteUnit =
+    ratingSummary.totalVotes === 1
+      ? ratingStrings.totalVotesSingular
+      : ratingStrings.totalVotesPlural;
 
   return (
     <section
@@ -253,6 +282,41 @@ export function Hero({ onOpenCv, onScrollTo, t, introVisible }: HeroProps) {
               <Download className="w-4 h-4 text-dark-primary" aria-hidden="true" />
               <span>{t.downloadCv}</span>
             </button>
+          </div>
+
+          <div className="pt-1">
+            <a
+              href="#rating"
+              data-magnetic
+              data-gravity
+              onClick={handleViewRating}
+              className="inline-flex flex-wrap items-center gap-2.5 px-4 py-2 rounded-2xl sm:rounded-full bg-dark-surface-container-low/55 border border-dark-outline-variant/45 backdrop-blur-md transition-colors duration-state-change hover:border-dark-tertiary/60 hover:bg-dark-surface-container/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary"
+            >
+              <Star
+                className="w-4 h-4 text-dark-tertiary fill-dark-tertiary shrink-0"
+                aria-hidden="true"
+              />
+              {ratingLoading ? (
+                <span className="font-mono text-mono-sm text-dark-on-surface-variant">
+                  {ratingStrings.loadingStats}
+                </span>
+              ) : (
+                <span className="font-mono text-mono-sm text-dark-on-surface tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <strong className="font-medium text-dark-tertiary">
+                    {ratingSummary.totalStars} {starUnit}
+                  </strong>
+                  <span className="text-dark-outline-variant" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>
+                    {averageScore.toFixed(1)}/5 ({ratingSummary.totalVotes} {voteUnit})
+                  </span>
+                  <span className="text-dark-primary underline underline-offset-4">
+                    {ratingStrings.heroRateAction}
+                  </span>
+                </span>
+              )}
+            </a>
           </div>
         </div>
       </div>

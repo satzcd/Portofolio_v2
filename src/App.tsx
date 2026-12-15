@@ -23,12 +23,21 @@ import { ParticleUniverse } from './components/ParticleUniverse';
 import { SkillsAndCapabilities } from './components/SkillsAndCapabilities';
 import { StarRatingSection } from './components/StarRatingSection';
 import { Language, TRANSLATIONS } from './i18n/translations';
+import { EMPTY_RATING_SUMMARY, RatingSummaryData, fetchRatingSummary } from './firebase';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [ratingSummary, setRatingSummary] = useState<RatingSummaryData>(EMPTY_RATING_SUMMARY);
+  const [ratingLoading, setRatingLoading] = useState(true);
+  const [ratingQuotaExceeded, setRatingQuotaExceeded] = useState(false);
+  const [ratingFatalError, setRatingFatalError] = useState<Error | null>(null);
+
+  if (ratingFatalError) {
+    throw ratingFatalError;
+  }
   const [lang, setLang] = useState<Language>(() => {
     if (typeof window === 'undefined') return 'en';
     const saved = window.localStorage.getItem('portfolio-lang');
@@ -97,6 +106,31 @@ export default function App() {
     ScrollTrigger.refresh();
   }, [lang]);
 
+  // Load shared aggregate star rating summary once on mount
+  useEffect(() => {
+    let active = true;
+    fetchRatingSummary()
+      .then((data) => {
+        if (!active) return;
+        setRatingSummary(data);
+        setRatingLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setRatingLoading(false);
+        const msg = error instanceof Error ? error.message : String(error);
+        if (msg.includes('Quota exceeded')) {
+          setRatingQuotaExceeded(true);
+          return;
+        }
+        setRatingFatalError(error instanceof Error ? error : new Error(msg));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Pause Lenis scroll while modal or intro overlay is active
   useEffect(() => {
     const lenis = lenisRef.current;
@@ -156,6 +190,9 @@ export default function App() {
             onOpenCv={() => setCvModalOpen(true)}
             onScrollTo={handleScrollTo}
             t={t.hero}
+            ratingStrings={t.rating}
+            ratingSummary={ratingSummary}
+            ratingLoading={ratingLoading}
             introVisible={showIntro}
           />
           <HighlightsStrip items={t.highlights} />
@@ -163,7 +200,13 @@ export default function App() {
           <CaseStudies t={t.caseStudies} />
           <SkillsAndCapabilities t={t.skills} />
           <CredentialsSection t={t.credentials} />
-          <StarRatingSection t={t.rating} />
+          <StarRatingSection
+            t={t.rating}
+            summary={ratingSummary}
+            loadingSummary={ratingLoading}
+            quotaExceeded={ratingQuotaExceeded}
+            onSummaryChange={setRatingSummary}
+          />
           <ContactSection t={t.contact} />
         </main>
 

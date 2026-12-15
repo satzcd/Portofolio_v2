@@ -132,6 +132,12 @@ export interface TranslationContent {
     headline: string;
     subtitle: string;
     averageLabel: string;
+    totalStarsEarnedLabel: string;
+    totalStarsSingular: string;
+    totalStarsPlural: string;
+    totalVotersLabel: string;
+    heroStarsPrefix: string;
+    heroRateAction: string;
     outOf: string;
     noRatingsYet: string;
     totalVotesSingular: string;
@@ -433,6 +439,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         'Explore the projects and leave a 1-to-5 star rating. Scores sync live with Firebase Firestore.',
       averageLabel: 'Average Score',
+      totalStarsEarnedLabel: 'Total Stars Earned',
+      totalStarsSingular: 'star',
+      totalStarsPlural: 'stars',
+      totalVotersLabel: 'Contributors',
+      heroStarsPrefix: 'Portfolio Stars',
+      heroRateAction: 'Rate now',
       outOf: 'out of 5.0',
       noRatingsYet: 'No ratings yet — be the first visitor to leave a star.',
       totalVotesSingular: 'rating',
@@ -740,6 +752,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         'Jelajahi proyek di atas dan berikan penilaian 1 hingga 5 bintang. Data tersimpan secara real-time di Firebase Firestore.',
       averageLabel: 'Rata-Rata Bintang',
+      totalStarsEarnedLabel: 'Total Bintang Didapat',
+      totalStarsSingular: 'bintang',
+      totalStarsPlural: 'bintang',
+      totalVotersLabel: 'Total Penilai',
+      heroStarsPrefix: 'Bintang Didapat',
+      heroRateAction: 'Beri bintang',
       outOf: 'dari 5.0',
       noRatingsYet: 'Belum ada penilaian — jadilah pengunjung pertama yang memberi bintang.',
       totalVotesSingular: 'penilaian',
